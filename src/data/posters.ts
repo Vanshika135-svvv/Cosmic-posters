@@ -1,4 +1,5 @@
 import type { PosterItem } from "../types/poster";
+import manifest from "./posters.manifest.json";
 
 interface PosterMeta {
   title: string;
@@ -8,6 +9,14 @@ interface PosterMeta {
   medium?: string;
   dimensions?: string;
   accentColor?: string;
+}
+
+interface ManifestEntry {
+  id: number;
+  index: number;
+  slug: string;
+  thumbUrl: string;
+  fullUrl: string;
 }
 
 const ACCENT_PALETTE = ["#e4e4e7", "#d4d4d8", "#a1a1aa", "#f4f4f5", "#cbd5e1"];
@@ -180,16 +189,21 @@ const POSTER_META: Record<number, PosterMeta> = {
   },
 };
 
+const manifestMap = new Map<number, ManifestEntry>(
+  (manifest as ManifestEntry[]).map((entry) => [entry.id, entry]),
+);
+
 export const POSTERS: PosterItem[] = Array.from({ length: 33 }, (_, index) => {
   const id = index + 1;
   const padded = String(id).padStart(2, "0");
   const slug = `poster-${padded}`;
+  const entry = manifestMap.get(id);
   const meta = POSTER_META[id];
 
   return {
     id,
     index,
-    slug,
+    slug: entry?.slug ?? slug,
     title: meta?.title ?? `Poster ${padded}`,
     year: meta?.year ?? 2026,
     medium: meta?.medium ?? "Digital Print / Editorial",
@@ -197,7 +211,7 @@ export const POSTERS: PosterItem[] = Array.from({ length: 33 }, (_, index) => {
     summary: meta?.summary ?? `Add notes, concept, and typography details for Poster ${padded}.`,
     tags: meta?.tags ?? ["eclipse-archive", "poster"],
     accentColor: meta?.accentColor ?? ACCENT_PALETTE[index % ACCENT_PALETTE.length],
-    thumbUrl: `/posters/${slug}.webp`,
-    fullUrl: `/posters/full/${slug}.webp`,
+    thumbUrl: entry?.thumbUrl ?? `/posters/${slug}.webp`,
+    fullUrl: entry?.fullUrl ?? `/posters/full/${slug}.webp`,
   };
 });
