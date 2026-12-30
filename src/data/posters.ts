@@ -38,7 +38,7 @@ const POSTER_META: Record<number, PosterMeta> = {
     tags: ["asma-ul-husna", "al-malik", "cosmos", "sovereignty"],
   },
   4: {
-    title: "Al-Quddus — The Pure",
+    title: "Al-Quddus — The Most Holy",
     summary: "Luminous lotus reflection and airy blue calligraphy focused on negative space.",
     tags: ["asma-ul-husna", "al-quddus", "purity", "minimal"],
   },
