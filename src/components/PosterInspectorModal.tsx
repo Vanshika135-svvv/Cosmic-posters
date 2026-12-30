@@ -81,8 +81,8 @@ function SubtleStarBackdrop() {
 }
 
 export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }: Props) {
-  const [imgSrc, setImgSrc] = useState("");
-  const [usedFallback, setUsedFallback] = useState(false);
+  const [previewFallback, setPreviewFallback] = useState(false);
+  const [zoomFallback, setZoomFallback] = useState(false);
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -111,11 +111,11 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
 
   useEffect(() => {
     if (!poster) return;
-    setImgSrc(poster.fullUrl);
-    setUsedFallback(false);
+    setPreviewFallback(false);
+    setZoomFallback(false);
     setLightboxOpen(false);
     resetZoom();
-  }, [poster, resetZoom]);
+  }, [poster?.id, resetZoom]);
 
   const clampZoom = (next: number) => {
     const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(next.toFixed(2))));
@@ -180,6 +180,8 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
   if (!poster) return null;
 
   const catalogNumber = String(poster.id).padStart(2, "0");
+  const previewSrc = previewFallback ? poster.fullUrl : poster.thumbUrl;
+  const zoomSrc = zoomFallback ? poster.thumbUrl : poster.fullUrl;
 
   return (
     <>
@@ -196,14 +198,13 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
           <div className="flex flex-col items-center gap-2">
             <div className="group relative inline-flex overflow-hidden rounded-lg border border-white/15 bg-[#050507] p-1 shadow-[0_14px_44px_rgba(0,0,0,0.7)]">
               <img
-                src={imgSrc || poster.fullUrl}
+                key={`preview-${poster.id}`}
+                src={previewSrc}
                 alt={poster.title}
+                decoding="async"
                 onClick={() => setLightboxOpen(true)}
                 onError={() => {
-                  if (!usedFallback) {
-                    setUsedFallback(true);
-                    setImgSrc(poster.thumbUrl);
-                  }
+                  if (!previewFallback) setPreviewFallback(true);
                 }}
                 className="max-h-[70vh] w-auto cursor-zoom-in rounded-sm object-contain transition-transform duration-300 group-hover:scale-[1.01]"
               />
@@ -218,7 +219,9 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
 
             <div className="flex w-full items-center justify-between px-0.5 text-[11px] text-zinc-500">
               <span>Click print to zoom</span>
-              {usedFallback && <span className="text-amber-300/85">Preview fallback</span>}
+              {(previewFallback || zoomFallback) && (
+                <span className="text-amber-300/85">Preview fallback</span>
+              )}
             </div>
           </div>
 
@@ -362,9 +365,14 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
             }`}
           >
             <img
-              src={imgSrc || poster.fullUrl}
+              key={`zoom-${poster.id}`}
+              src={zoomSrc}
               alt={poster.title}
               draggable={false}
+              decoding="async"
+              onError={() => {
+                if (!zoomFallback) setZoomFallback(true);
+              }}
               style={{
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                 transformOrigin: "center center",
