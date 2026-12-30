@@ -248,35 +248,21 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
 
               <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">{poster.title}</h2>
 
-              <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/2 p-3 text-[11px]">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-white/2 p-3">
                 <div>
-                  <p className="text-zinc-500 uppercase">Year</p>
-                  <p className="mt-0.5 font-mono text-zinc-200">{poster.year}</p>
+                  <p className="text-[11px] text-zinc-500 uppercase">Medium</p>
+                  <p className="mt-0.5 text-sm text-zinc-200">{poster.medium}</p>
                 </div>
                 <div>
-                  <p className="text-zinc-500 uppercase">Medium</p>
-                  <p className="mt-0.5 text-zinc-200">{poster.medium}</p>
-                </div>
-                <div>
-                  <p className="text-zinc-500 uppercase">Format</p>
-                  <p className="mt-0.5 font-mono text-zinc-200">{poster.dimensions}</p>
+                  <p className="text-[11px] text-zinc-500 uppercase">Format</p>
+                  <p className="mt-0.5 font-mono text-sm text-zinc-200">{poster.dimensions}</p>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-zinc-300">{poster.summary}</p>
-
-              {poster.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {poster.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-zinc-400"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className="rounded-xl border border-white/10 bg-white/2 p-3.5">
+                <p className="text-[11px] text-zinc-500 uppercase">Description</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">{poster.summary}</p>
+              </div>
             </div>
 
             <div className="flex items-center justify-between border-t border-white/10 pt-4">
@@ -370,7 +356,6 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
               zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
             }`}
           >
-            {/* Instant thumbnail backdrop underneath while fullUrl loads */}
             {!fullLoaded && (
               <img
                 src={poster.thumbUrl}
