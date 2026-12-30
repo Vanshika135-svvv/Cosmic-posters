@@ -83,6 +83,7 @@ function SubtleStarBackdrop() {
 export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }: Props) {
   const [previewFallback, setPreviewFallback] = useState(false);
   const [zoomFallback, setZoomFallback] = useState(false);
+  const [fullLoaded, setFullLoaded] = useState(false);
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -113,9 +114,14 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
     if (!poster) return;
     setPreviewFallback(false);
     setZoomFallback(false);
+    setFullLoaded(false);
     setLightboxOpen(false);
     resetZoom();
   }, [poster?.id, resetZoom]);
+
+  useEffect(() => {
+    setFullLoaded(false);
+  }, [poster?.id, lightboxOpen]);
 
   const clampZoom = (next: number) => {
     const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(next.toFixed(2))));
@@ -364,20 +370,38 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
               zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
             }`}
           >
+            {/* Instant thumbnail backdrop underneath while fullUrl loads */}
+            {!fullLoaded && (
+              <img
+                src={poster.thumbUrl}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                style={{
+                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                  transformOrigin: "center center",
+                }}
+                className="pointer-events-none absolute max-h-[84vh] w-auto rounded-sm border border-white/15 object-contain opacity-90 blur-[1px]"
+              />
+            )}
+
             <img
               key={`zoom-${poster.id}`}
               src={zoomSrc}
               alt={poster.title}
               draggable={false}
               decoding="async"
+              onLoad={() => setFullLoaded(true)}
               onError={() => {
-                if (!zoomFallback) setZoomFallback(true);
+                setZoomFallback(true);
+                setFullLoaded(true);
               }}
               style={{
+                opacity: fullLoaded ? 1 : 0,
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                 transformOrigin: "center center",
               }}
-              className="max-h-[84vh] w-auto rounded-sm border border-white/15 object-contain shadow-[0_24px_90px_rgba(0,0,0,0.85)] transition-transform duration-150 ease-out"
+              className="relative max-h-[84vh] w-auto rounded-sm border border-white/15 object-contain shadow-[0_24px_90px_rgba(0,0,0,0.85)] transition-opacity duration-200"
             />
           </div>
         </div>

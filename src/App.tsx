@@ -64,7 +64,7 @@ export default function App() {
     for (const item of neighbors) {
       const img = new Image();
       img.decoding = "async";
-      img.src = item.fullUrl;
+      img.src = item.thumbUrl;
     }
   }, [activeList, selectedPoster]);
 
@@ -109,7 +109,7 @@ export default function App() {
         >
           <Canvas
             key={canvasKey}
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             camera={{ position: [0, 2.2, 14], fov: 45, near: 0.1, far: 220 }}
             gl={{
               antialias: true,
