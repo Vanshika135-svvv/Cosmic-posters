@@ -179,13 +179,9 @@ export default function App() {
                     {String(poster.id).padStart(2, "0")}
                   </span>
                 </div>
-                <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
+                <div className="mt-2.5 px-0.5">
                   <p className="truncate text-xs font-medium text-zinc-100">{poster.title}</p>
-                  <span className="shrink-0 font-mono text-[10px] text-zinc-500">
-                    {poster.year}
-                  </span>
                 </div>
-                <p className="mt-0.5 truncate px-0.5 text-[11px] text-zinc-400">{poster.medium}</p>
               </button>
             ))}
           </div>

@@ -29,9 +29,9 @@ export function HudOverlay({
     <>
       <header className="pointer-events-none fixed top-5 right-5 left-5 z-50 flex flex-wrap items-center justify-between gap-3">
         <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/10 bg-[#09090b]/70 px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-          <span className="text-xs font-medium tracking-[0.14em] text-zinc-100 uppercase">
-            Eclipse Archive
-          </span>
+        <span className="font-mono text-xs tracking-[0.2em] text-zinc-100 uppercase">
+          33 NAMES OF ALLAH
+        </span>
           <span className="h-3 w-px bg-white/15" aria-hidden="true" />
           <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
             {String(activeIndex + 1).padStart(2, "0")} / {visibleCount}
