@@ -32,15 +32,41 @@ export default function App() {
     );
   }, [query]);
 
+  const activeList = useMemo(
+    () => (filteredPosters.length > 0 ? filteredPosters : POSTERS),
+    [filteredPosters],
+  );
+
   const selectedPoster = useMemo<PosterItem | null>(
     () => POSTERS.find((p) => p.id === selectedId) ?? null,
     [selectedId],
   );
 
-  const handleSelectByIndex = useCallback((index: number) => {
-    const wrapped = (index + POSTERS.length) % POSTERS.length;
-    setSelectedId(POSTERS[wrapped].id);
-  }, []);
+  const handleSelectByOffset = useCallback(
+    (offset: number) => {
+      if (!selectedPoster) return;
+      const currentIdx = activeList.findIndex((p) => p.id === selectedPoster.id);
+      const baseIdx = currentIdx >= 0 ? currentIdx : selectedPoster.index;
+      const wrapped = (baseIdx + offset + activeList.length) % activeList.length;
+      setSelectedId(activeList[wrapped].id);
+    },
+    [activeList, selectedPoster],
+  );
+
+  useEffect(() => {
+    if (!selectedPoster) return;
+    const currentIdx = activeList.findIndex((p) => p.id === selectedPoster.id);
+    if (currentIdx < 0) return;
+    const neighbors = [
+      activeList[(currentIdx + 1) % activeList.length],
+      activeList[(currentIdx - 1 + activeList.length) % activeList.length],
+    ];
+    for (const item of neighbors) {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = item.fullUrl;
+    }
+  }, [activeList, selectedPoster]);
 
   const handleToggleGrid = useCallback(() => {
     setSelectedId(null);
@@ -61,12 +87,12 @@ export default function App() {
         return;
       }
       if (!selectedPoster) return;
-      if (e.key === "ArrowRight") handleSelectByIndex(selectedPoster.index + 1);
-      if (e.key === "ArrowLeft") handleSelectByIndex(selectedPoster.index - 1);
+      if (e.key === "ArrowRight") handleSelectByOffset(1);
+      if (e.key === "ArrowLeft") handleSelectByOffset(-1);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedPoster, handleSelectByIndex]);
+  }, [selectedPoster, handleSelectByOffset]);
 
   const showOrbitCanvas = !gridMode && !webglError;
 
@@ -134,7 +160,7 @@ export default function App() {
           )}
 
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {filteredPosters.map((poster) => (
+            {filteredPosters.map((poster, idx) => (
               <button
                 key={poster.id}
                 type="button"
@@ -145,7 +171,8 @@ export default function App() {
                   <img
                     src={poster.thumbUrl}
                     alt={poster.title}
-                    loading="lazy"
+                    loading={idx < 10 ? "eager" : "lazy"}
+                    decoding="async"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                   />
                   <span className="absolute top-2 left-2 rounded-md border border-white/15 bg-[#09090b]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200 backdrop-blur-md">
@@ -183,8 +210,8 @@ export default function App() {
         poster={selectedPoster}
         total={POSTERS.length}
         onClose={() => setSelectedId(null)}
-        onPrev={() => selectedPoster && handleSelectByIndex(selectedPoster.index - 1)}
-        onNext={() => selectedPoster && handleSelectByIndex(selectedPoster.index + 1)}
+        onPrev={() => handleSelectByOffset(-1)}
+        onNext={() => handleSelectByOffset(1)}
       />
     </main>
   );
