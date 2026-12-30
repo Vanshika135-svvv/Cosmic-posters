@@ -16,6 +16,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [gridMode, setGridMode] = useState(false);
   const [webglError, setWebglError] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
 
   const orbit = useInputOrbit();
   const sensor = useDeviceOrientation();
@@ -41,9 +42,24 @@ export default function App() {
     setSelectedId(POSTERS[wrapped].id);
   }, []);
 
+  const handleToggleGrid = useCallback(() => {
+    setSelectedId(null);
+    setGridMode((prev) => {
+      const next = !prev;
+      if (!next) {
+        setWebglError(false);
+        setCanvasKey((k) => k + 1);
+      }
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedId(null);
+      if (e.key === "Escape") {
+        setSelectedId(null);
+        return;
+      }
       if (!selectedPoster) return;
       if (e.key === "ArrowRight") handleSelectByIndex(selectedPoster.index + 1);
       if (e.key === "ArrowLeft") handleSelectByIndex(selectedPoster.index - 1);
@@ -52,9 +68,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedPoster, handleSelectByIndex]);
 
+  const showOrbitCanvas = !gridMode && !webglError;
+
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#03040a] text-slate-100 select-none">
-      {!gridMode && !webglError ? (
+    <main className="relative h-screen w-screen overflow-hidden bg-[#03040a] text-zinc-100 select-none">
+      {showOrbitCanvas ? (
         <div
           className="h-full w-full touch-none"
           onWheel={orbit.onWheel}
@@ -64,8 +82,9 @@ export default function App() {
           onPointerCancel={orbit.onPointerUp}
         >
           <Canvas
+            key={canvasKey}
             dpr={[1, 2]}
-            camera={{ position: [0, 2.2, 14], fov: 45, near: 0.1, far: 180 }}
+            camera={{ position: [0, 2.2, 14], fov: 45, near: 0.1, far: 220 }}
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
@@ -85,7 +104,7 @@ export default function App() {
             <pointLight position={[0, 0, 0]} intensity={3.2} color="#67e8f9" />
             <directionalLight position={[8, 10, 8]} intensity={1.1} color="#c084fc" />
 
-            <Starfield />
+            <Starfield orbitRef={orbit.stateRef} />
             <EclipseCore orbitRef={orbit.stateRef} />
             <PosterOrbit
               posters={filteredPosters}
@@ -97,25 +116,49 @@ export default function App() {
           </Canvas>
         </div>
       ) : (
-        <section className="h-full overflow-y-auto px-6 pt-24 pb-28">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        <section className="h-full overflow-y-auto px-5 pt-24 pb-28 sm:px-8">
+          {webglError && !gridMode && (
+            <div className="mx-auto mb-5 flex max-w-7xl items-center justify-between rounded-xl border border-white/12 bg-[#09090b]/90 px-4 py-2.5 text-xs text-zinc-300">
+              <span>3D WebGL context was lost. Showing monograph grid fallback.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setWebglError(false);
+                  setCanvasKey((k) => k + 1);
+                }}
+                className="rounded-full bg-zinc-100 px-3 py-1 font-medium text-zinc-950 transition hover:bg-white"
+              >
+                Retry 3D Orbit
+              </button>
+            </div>
+          )}
+
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {filteredPosters.map((poster) => (
               <button
                 key={poster.id}
                 type="button"
                 onClick={() => setSelectedId(poster.id)}
-                className="group overflow-hidden rounded-xl border border-cyan-400/20 bg-slate-950/70 text-left transition hover:border-purple-400/60"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/12 bg-[#09090b]/85 p-2.5 text-left shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition duration-300 hover:-translate-y-1 hover:border-white/30"
               >
-                <img
-                  src={poster.thumbUrl}
-                  alt={poster.title}
-                  loading="lazy"
-                  className="aspect-3/4 w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-                <div className="p-2.5">
-                  <p className="text-xs font-medium text-cyan-200">{poster.title}</p>
-                  <p className="text-[11px] text-slate-400">{poster.year}</p>
+                <div className="relative aspect-3/4 w-full overflow-hidden rounded-lg border border-white/10 bg-[#050507]">
+                  <img
+                    src={poster.thumbUrl}
+                    alt={poster.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute top-2 left-2 rounded-md border border-white/15 bg-[#09090b]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200 backdrop-blur-md">
+                    {String(poster.id).padStart(2, "0")}
+                  </span>
                 </div>
+                <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
+                  <p className="truncate text-xs font-medium text-zinc-100">{poster.title}</p>
+                  <span className="shrink-0 font-mono text-[10px] text-zinc-500">
+                    {poster.year}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate px-0.5 text-[11px] text-zinc-400">{poster.medium}</p>
               </button>
             ))}
           </div>
@@ -129,7 +172,7 @@ export default function App() {
         query={query}
         onQueryChange={setQuery}
         gridMode={gridMode}
-        onToggleGrid={() => setGridMode((v) => !v)}
+        onToggleGrid={handleToggleGrid}
         sensorEnabled={sensor.enabled}
         sensorError={sensor.error}
         onEnableSensor={sensor.requestSensor}
