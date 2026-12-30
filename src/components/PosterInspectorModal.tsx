@@ -248,17 +248,6 @@ export function PosterInspectorModal({ poster, total, onClose, onPrev, onNext }:
 
               <h2 className="text-2xl font-semibold tracking-tight text-zinc-50">{poster.title}</h2>
 
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-white/2 p-3">
-                <div>
-                  <p className="text-[11px] text-zinc-500 uppercase">Medium</p>
-                  <p className="mt-0.5 text-sm text-zinc-200">{poster.medium}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-zinc-500 uppercase">Format</p>
-                  <p className="mt-0.5 font-mono text-sm text-zinc-200">{poster.dimensions}</p>
-                </div>
-              </div>
-
               <div className="rounded-xl border border-white/10 bg-white/2 p-3.5">
                 <p className="text-[11px] text-zinc-500 uppercase">Description</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">{poster.summary}</p>
